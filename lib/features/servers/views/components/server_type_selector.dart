@@ -64,6 +64,12 @@ class ServerTypeSelector extends StatelessWidget {
         Colors.indigo,
       ),
       (
+        ServerType.aimlapi,
+        l10n.server_type_aimlapi,
+        HugeIcons.strokeRoundedAiBrain01,
+        Colors.blue,
+      ),
+      (
         ServerType.stableDiffusion,
         l10n.server_type_stable_diffusion,
         HugeIcons.strokeRoundedImage02,

@@ -37,6 +37,72 @@ void main() {
     expect(find.text('on GitHub'), findsOneWidget);
   });
 
+  testWidgets('shows AI/ML API on the onboarding server picker', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_wrapWithApp(const OnboardingServerTypeScreen()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('AI/ML API', skipOffstage: false), findsOneWidget);
+  });
+
+  testWidgets('does not reuse API keys when switching to or from AI/ML API', (
+    tester,
+  ) async {
+    final server = Server(
+      id: 'aimlapi',
+      name: 'My cloud server',
+      type: ServerType.aimlapi,
+      host: '',
+      port: 443,
+      apiKey: 'aimlapi-test-key',
+      createdAt: DateTime.utc(2026),
+      lastConnectedAt: DateTime.utc(2026),
+    );
+    await tester.pumpWidget(_wrapWithApp(AddServerScreen(editServer: server)));
+    await tester.pumpAndSettle();
+
+    final scrollable = find
+        .descendant(
+          of: find.byType(ListView),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    final keyInput = find.byWidgetPredicate(
+      (widget) => widget is TextField && widget.obscureText,
+    );
+
+    Future<void> selectType(String label) async {
+      final tile = find.descendant(
+        of: find.byType(ServerTypeSelector),
+        matching: find.text(label),
+      );
+      await tester.scrollUntilVisible(tile, -250, scrollable: scrollable);
+      await Scrollable.ensureVisible(tester.element(tile), alignment: 0.5);
+      await tester.pumpAndSettle();
+      await tester.tap(tile.hitTestable());
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> showKeyInput() async {
+      await tester.scrollUntilVisible(keyInput, 250, scrollable: scrollable);
+      await Scrollable.ensureVisible(tester.element(keyInput), alignment: 0.5);
+      await tester.pumpAndSettle();
+    }
+
+    await showKeyInput();
+    expect(tester.widget<TextField>(keyInput).controller!.text, server.apiKey);
+
+    await selectType('OpenRouter');
+    await showKeyInput();
+    expect(tester.widget<TextField>(keyInput).controller!.text, isEmpty);
+    await tester.enterText(keyInput, 'other-provider-test-key');
+
+    await selectType('AI/ML API');
+    await showKeyInput();
+    expect(tester.widget<TextField>(keyInput).controller!.text, isEmpty);
+  });
+
   testWidgets('does not reuse API keys when switching Standard Compute type', (
     tester,
   ) async {

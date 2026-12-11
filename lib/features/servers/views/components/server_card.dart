@@ -50,6 +50,8 @@ class ServerCard extends StatelessWidget {
         return l10n.server_type_on_device_display;
       case ServerType.stableDiffusion:
         return l10n.server_type_stable_diffusion_display;
+      case ServerType.aimlapi:
+        return l10n.server_type_aimlapi_display;
     }
   }
 
@@ -62,6 +64,9 @@ class ServerCard extends StatelessWidget {
     }
     if (server.type == ServerType.standardCompute) {
       return l10n.server_address_standard_compute;
+    }
+    if (server.type == ServerType.aimlapi) {
+      return l10n.server_address_aimlapi;
     }
     if (server.type == ServerType.ollamaCloud) {
       return l10n.server_address_ollama_cloud;
@@ -118,6 +123,8 @@ class ServerCard extends StatelessWidget {
         return HugeIcons.strokeRoundedHardDrive;
       case ServerType.stableDiffusion:
         return HugeIcons.strokeRoundedImage02;
+      case ServerType.aimlapi:
+        return HugeIcons.strokeRoundedAiBrain01;
     }
   }
 

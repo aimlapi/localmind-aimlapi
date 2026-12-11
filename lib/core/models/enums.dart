@@ -340,6 +340,10 @@ enum ServerType {
   /// Automatic1111-style Stable Diffusion API (`/sdapi/v1`). Image only:
   /// it has no chat endpoint, and every model it lists draws images.
   stableDiffusion,
+
+  /// AI/ML API: OpenAI-compatible gateway at `api.aimlapi.com`. Appended so
+  /// the stored indexes of existing servers stay the same.
+  aimlapi,
 }
 
 extension ServerTypeLogoExtension on ServerType {
@@ -357,6 +361,7 @@ extension ServerTypeLogoExtension on ServerType {
       case ServerType.openAICompatible:
       case ServerType.onDevice:
       case ServerType.standardCompute:
+      case ServerType.aimlapi:
       case ServerType.stableDiffusion:
         return null;
     }

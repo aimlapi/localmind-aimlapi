@@ -98,6 +98,7 @@ void main() {
         ServerType.requesty: NewChatReach.cloud,
         ServerType.standardCompute: NewChatReach.cloud,
         ServerType.stableDiffusion: NewChatReach.endpoint,
+        ServerType.aimlapi: NewChatReach.cloud,
       });
       expect(NewChatPresence.forServerType(null).reach, NewChatReach.none);
     });

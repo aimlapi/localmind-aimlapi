@@ -40,6 +40,7 @@ Built for those who value privacy and performance, LocalMind runs models directl
 | [OpenRouter](https://openrouter.ai/) | Cloud | Bring your own API key |
 | [Requesty](https://www.requesty.ai/) | Cloud | Bring your own API key |
 | [Standard Compute](https://standardcompute.com) | Cloud | Bring your own API key |
+| [AI/ML API](https://aimlapi.com) | Cloud | Bring your own API key |
 | OpenAI-compatible | Local or cloud | llama.cpp server, vLLM, LocalAI, Jan, and others |
 
 ## Key Features

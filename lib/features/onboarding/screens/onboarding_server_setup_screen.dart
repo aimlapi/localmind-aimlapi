@@ -81,6 +81,10 @@ class _OnboardingServerSetupScreenState
         defaultName = 'Standard Compute';
         defaultPort = '443';
         break;
+      case ServerType.aimlapi:
+        defaultName = 'AI/ML API';
+        defaultPort = '443';
+        break;
       case ServerType.onDevice:
         defaultName = 'On-Device';
         defaultPort = '0';
@@ -111,6 +115,7 @@ class _OnboardingServerSetupScreenState
       ServerType.openRouter => 443,
       ServerType.requesty => 443,
       ServerType.standardCompute => 443,
+      ServerType.aimlapi => 443,
       ServerType.onDevice => 0,
       ServerType.stableDiffusion => AppConstants.stableDiffusionDefaultPort,
     };
@@ -202,6 +207,7 @@ class _OnboardingServerSetupScreenState
       widget.selectedType == ServerType.openRouter ||
       widget.selectedType == ServerType.requesty ||
       widget.selectedType == ServerType.standardCompute ||
+      widget.selectedType == ServerType.aimlapi ||
       widget.selectedType == ServerType.ollamaCloud;
 
   String? _validateHost(String? value) {
@@ -339,6 +345,8 @@ class _OnboardingServerSetupScreenState
         return l10n.server_type_on_device;
       case ServerType.stableDiffusion:
         return l10n.server_type_stable_diffusion;
+      case ServerType.aimlapi:
+        return l10n.server_type_aimlapi;
     }
   }
 
@@ -350,6 +358,7 @@ class _OnboardingServerSetupScreenState
     final isOllamaCloud = widget.selectedType == ServerType.ollamaCloud;
     final isRequesty = widget.selectedType == ServerType.requesty;
     final isStandardCompute = widget.selectedType == ServerType.standardCompute;
+    final isAimlapi = widget.selectedType == ServerType.aimlapi;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.setup_connection)),
@@ -485,6 +494,8 @@ class _OnboardingServerSetupScreenState
                                     ? l10n.api_key_hint_requesty
                                     : isStandardCompute
                                     ? l10n.api_key_hint_standard_compute
+                                    : isAimlapi
+                                    ? l10n.api_key_hint_aimlapi
                                     : l10n.api_key_hint_openrouter)
                               : null,
                         ),
@@ -496,6 +507,8 @@ class _OnboardingServerSetupScreenState
                                 ? l10n.api_key_required_requesty
                                 : isStandardCompute
                                 ? l10n.api_key_required_standard_compute
+                                : isAimlapi
+                                ? l10n.api_key_required_aimlapi
                                 : l10n.api_key_required_openrouter;
                           }
                           if (isCloud &&
@@ -540,6 +553,8 @@ class _OnboardingServerSetupScreenState
                                       ? l10n.requesty_disclosure
                                       : isStandardCompute
                                       ? l10n.standard_compute_disclosure
+                                      : isAimlapi
+                                      ? l10n.aimlapi_disclosure
                                       : l10n.openrouter_disclosure,
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: theme.colorScheme.onSurface

@@ -263,6 +263,20 @@ class _OnboardingServerTypeScreenState
                                     ),
                                     theme: theme,
                                   ),
+                                  _buildServerCard(
+                                    type: ServerType.aimlapi,
+                                    title: l10n.server_type_aimlapi,
+                                    subtitle: l10n.server_type_aimlapi_sub,
+                                    iconWidget: ServerLogo(
+                                      type: ServerType.aimlapi,
+                                      size: 20,
+                                      iconColor:
+                                          _selectedType == ServerType.aimlapi
+                                          ? theme.colorScheme.primary
+                                          : theme.colorScheme.onSurface,
+                                    ),
+                                    theme: theme,
+                                  ),
                                 ],
                               ),
                               const SizedBox(height: 12),

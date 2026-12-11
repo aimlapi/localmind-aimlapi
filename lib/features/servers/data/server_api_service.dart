@@ -23,7 +23,8 @@ class ServerApiService {
     if (server.isOnDevice) {
       return const ConnectionDiagnosis.success();
     }
-    if (server.type == ServerType.standardCompute &&
+    if ((server.type == ServerType.standardCompute ||
+            server.type == ServerType.aimlapi) &&
         (server.apiKey?.trim().isEmpty ?? true)) {
       // The public model catalog can return 200 without a key.
       return const ConnectionDiagnosis.failure(
@@ -203,6 +204,9 @@ class ServerApiService {
         case ServerType.standardCompute:
           models = _parseStandardComputeModels(response.data, server);
           break;
+        case ServerType.aimlapi:
+          models = parseAimlapiModels(response.data, server);
+          break;
         case ServerType.onDevice:
           models = [];
           break;
@@ -252,6 +256,7 @@ class ServerApiService {
     if (server.type == ServerType.openRouter ||
         server.type == ServerType.requesty ||
         server.type == ServerType.standardCompute ||
+        server.type == ServerType.aimlapi ||
         server.type == ServerType.openAICompatible ||
         server.type == ServerType.stableDiffusion ||
         server.isOnDevice) {
@@ -277,6 +282,7 @@ class ServerApiService {
     if (server.type == ServerType.openRouter ||
         server.type == ServerType.requesty ||
         server.type == ServerType.standardCompute ||
+        server.type == ServerType.aimlapi ||
         server.type == ServerType.stableDiffusion ||
         server.isOnDevice) {
       return;
@@ -305,6 +311,7 @@ class ServerApiService {
       case ServerType.openRouter:
       case ServerType.requesty:
       case ServerType.standardCompute:
+      case ServerType.aimlapi:
       case ServerType.onDevice:
       case ServerType.stableDiffusion:
         break;
@@ -319,6 +326,7 @@ class ServerApiService {
     if (server.type == ServerType.openRouter ||
         server.type == ServerType.requesty ||
         server.type == ServerType.standardCompute ||
+        server.type == ServerType.aimlapi ||
         server.type == ServerType.stableDiffusion ||
         server.isOnDevice) {
       return null;
@@ -370,6 +378,7 @@ class ServerApiService {
       case ServerType.openRouter:
       case ServerType.requesty:
       case ServerType.standardCompute:
+      case ServerType.aimlapi:
       case ServerType.onDevice:
       case ServerType.stableDiffusion:
         return null;
@@ -406,6 +415,7 @@ class ServerApiService {
     if (server.type == ServerType.openRouter ||
         server.type == ServerType.requesty ||
         server.type == ServerType.standardCompute ||
+        server.type == ServerType.aimlapi ||
         server.type == ServerType.stableDiffusion ||
         server.isOnDevice) {
       return;
@@ -438,6 +448,7 @@ class ServerApiService {
       case ServerType.openRouter:
       case ServerType.requesty:
       case ServerType.standardCompute:
+      case ServerType.aimlapi:
       case ServerType.onDevice:
       case ServerType.stableDiffusion:
         break;
@@ -1156,6 +1167,53 @@ class ServerApiService {
       } else {
         models.add(model);
       }
+    }
+    return models;
+  }
+
+  /// AI/ML API's `/models` lists every model it serves (chat, image, video,
+  /// speech, ...). Only entries whose `type` is `openai/chat-completions` can
+  /// be used with `/chat/completions`, so the rest are skipped. Labels and
+  /// context length live under `info`; tools, vision and reasoning come from
+  /// the `capabilities` list.
+  @visibleForTesting
+  static List<ModelInfo> parseAimlapiModels(dynamic data, Server server) {
+    final List<ModelInfo> models = [];
+    if (data is! Map) return models;
+    final items = data['data'];
+    if (items is! List) return models;
+    final seen = <String>{};
+    for (final item in items) {
+      if (item is! Map) continue;
+      if (item['type'] != 'openai/chat-completions') continue;
+      final id = item['id']?.toString() ?? '';
+      if (id.isEmpty || !seen.add(id)) continue;
+      final info = item['info'] is Map ? item['info'] as Map : const {};
+      final capabilities = item['capabilities'] is List
+          ? (item['capabilities'] as List).map((e) => e.toString()).toSet()
+          : const <String>{};
+      final modalities = item['modalities'];
+      final input = modalities is Map && modalities['input'] is List
+          ? (modalities['input'] as List).map((e) => e.toString()).toSet()
+          : const <String>{};
+      final name = info['name']?.toString();
+      final contextLength = info['contextLength'];
+      models.add(
+        ModelInfo(
+          id: id,
+          name: name != null && name.isNotEmpty ? name : id,
+          description: info['description']?.toString(),
+          contextLength: contextLength is num
+              ? contextLength.toInt()
+              : int.tryParse(contextLength?.toString() ?? ''),
+          serverType: server.type,
+          serverId: server.id,
+          supportsVision:
+              capabilities.contains('vision') || input.contains('image'),
+          supportsReasoning: capabilities.contains('reasoning'),
+          supportsToolUse: capabilities.contains('tools'),
+        ),
+      );
     }
     return models;
   }
